@@ -354,15 +354,16 @@ def generate_event_id(deviceid, timestamp):
     return hashlib.sha256(raw.encode()).hexdigest()
 
 
-def datasource_transformation(dataList) -> Dict:
+def datasource_transformation(dataList, timestamp) -> Dict:
 
     deviceidAscii = [dataList[val] for val in range(2, 14)]
     deviceid = "".join(map(chr, deviceidAscii))
     json_data = {}
-    timestamp = datetime.now(UTC)
+
     records = []
     if len(dataList) > 0:
-        records.append(f"{str(timestamp.microsecond) + deviceid}")
+        # records.append(f"{str(timestamp.microsecond) + deviceid}")
+        records.append(f"{deviceid}-{int(timestamp.timestamp() * 1_000_000)}")
         records.append(f"{deviceid}")
         records.append(dataList[1])
         for i in range(14, len(dataList)):
@@ -399,6 +400,7 @@ def datasource_transformation(dataList) -> Dict:
 
 
 def on_message(client, userdata, msg):
+    timestamp = datetime.now(UTC)
     payload = msg.payload
     _payloadHexArray_ = []
     payload = payload.hex()
@@ -407,7 +409,7 @@ def on_message(client, userdata, msg):
     dataList = msgExtraction(_payloadHexArray_)
     # print(len(dataList))
     if len(dataList) >= 74:
-        json_data = datasource_transformation(dataList=dataList)
+        json_data = datasource_transformation(dataList=dataList, timestamp=timestamp)
         # logging.info(len(json_data))
         if json_data:
             kinesis_stream(json_data)

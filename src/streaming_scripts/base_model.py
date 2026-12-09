@@ -16,7 +16,7 @@ SIGNALS: dict[int, tuple[str, str]] = {
     11: ("T6", "T6"),
     12: ("T7", "T7"),
     13: ("PCB_NTC", "PCB_NTC"),
-    14: ("Flow_1", "Flow_1"),
+    14: ("EXP_OUT_PRESSURE", "EXP_OUT_PRESSURE"),
     15: ("Flow_2", "Flow_2"),
     16: ("Output_Flag_1", "Output_Flag_1"),
     17: ("Output_Flag_2", "Output_Flag_2"),

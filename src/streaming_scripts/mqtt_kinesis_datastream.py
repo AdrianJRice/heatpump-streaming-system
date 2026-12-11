@@ -48,7 +48,8 @@ UNSIGNED_SHORT = 1
 SIGNED_SHORT = 17
 # _payloadHexArray_ = []
 sec_counter = 0
-
+EMBEDDED_FRAME_LENGTH = (158 + 24) # EMBDDED LENGTH = 158 + DEVICEID = 24
+NUMBER_ENTRIES_PLUS_DEVICEID = (59 + 12) # NUMBER OF VARIABLES (DB) = 59 + DEVICEID = 12
 ################################# Logging ###############################################
 # All application logs are saved in producer.log file in project directory
 logging.basicConfig(
@@ -237,7 +238,7 @@ def msgExtraction(_payloadHexArray_):
     byteCounter = 0
     # print(len(_payloadHexArray_))
     try:
-        if len(_payloadHexArray_) >= 191:
+        if len(_payloadHexArray_) >= EMBEDDED_FRAME_LENGTH:
             for x in range(0, len(_payloadHexArray_)):
                 if byteCounter < 26:
                     if byteCounter < 2:
@@ -406,9 +407,11 @@ def on_message(client, userdata, msg):
     payload = payload.hex()
     for j in range(0, len(payload), 2):
         _payloadHexArray_.append(payload[j : j + 2])
+
+    # print(len(_payloadHexArray_))
     dataList = msgExtraction(_payloadHexArray_)
-    # print(len(dataList))
-    if len(dataList) >= 74:
+    # print(dataList)
+    if len(dataList) >= NUMBER_ENTRIES_PLUS_DEVICEID:
         json_data = datasource_transformation(dataList=dataList, timestamp=timestamp)
         # logging.info(len(json_data))
         if json_data:
